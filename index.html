@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ember & Oak — Blockchain Table Booking</title>
+<meta name="description" content="Reserve your table on-chain. A restaurant reservation system secured by an Ethereum Sepolia smart contract." />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Jost:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============ TOASTS ============ -->
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a href="#home" class="brand">
+      <span class="brand-mark">E&amp;O</span>
+      <span class="brand-name">Ember <em>&amp;</em> Oak</span>
+    </a>
+
+    <nav class="main-nav" id="mainNav">
+      <a href="#home">Home</a>
+      <a href="#book">Book a Table</a>
+      <a href="#tables">Tables</a>
+      <a href="#my-booking">My Booking</a>
+      <a href="#about">About</a>
+    </nav>
+
+    <div class="wallet-zone">
+      <span class="chain-pill" id="chainPill" hidden>
+        <span class="chain-dot"></span>
+        <span id="chainLabel">Sepolia</span>
+      </span>
+      <button class="btn btn-wallet" id="connectBtn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 7H4a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h17a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z" stroke="currentColor" stroke-width="1.6"/><path d="M16 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6 7V6a3 3 0 0 1 3-3h6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span id="connectBtnText">Connect MetaMask</span>
+      </button>
+    </div>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="network-banner" id="networkBanner" hidden>
+  <span>Please switch MetaMask to the Sepolia Testnet.</span>
+  <button class="btn btn-ghost btn-sm" id="switchNetworkBtn" type="button">Switch to Sepolia</button>
+</div>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="home">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <span class="eyebrow">On-chain reservations</span>
+      <h1>Reserve Your<br /><em>Perfect Table</em></h1>
+      <p class="hero-sub">
+        Enjoy an unforgettable dining experience at Ember &amp; Oak.
+        Every reservation is written directly to the blockchain — no call center,
+        no double-booking, no middleman.
+      </p>
+      <div class="hero-actions">
+        <a href="#book" class="btn btn-primary">Book a Table</a>
+        <a href="#tables" class="btn btn-outline">View Tables</a>
+      </div>
+      <div class="chain-badge">
+        <span class="chain-badge-dot"></span>
+        Powered by Ethereum Sepolia
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INTRO ============ -->
+  <section class="intro" id="about">
+    <div class="intro-inner">
+      <div class="intro-text">
+        <span class="section-eyebrow">The restaurant</span>
+        <h2>A dining room, kept honest by code.</h2>
+        <p>
+          Ember &amp; Oak seats fifteen tables a night. Rather than trusting a booking
+          diary, table availability lives in a smart contract on Sepolia — the same
+          address that opens your reservation is the only one that can cancel it.
+          What you see on this page is exactly what's on-chain, refreshed with every block.
+        </p>
+      </div>
+      <div class="intro-stats" id="statsGrid">
+        <div class="stat-card">
+          <span class="stat-value" id="statTotal">—</span>
+          <span class="stat-label">Total Tables</span>
+        </div>
+        <div class="stat-card stat-available">
+          <span class="stat-value" id="statAvailable">—</span>
+          <span class="stat-label">Available</span>
+        </div>
+        <div class="stat-card stat-booked">
+          <span class="stat-value" id="statBooked">—</span>
+          <span class="stat-label">Booked</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value stat-value-sm">Sepolia</span>
+          <span class="stat-label">Blockchain</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TABLE LAYOUT ============ -->
+  <section class="tables-section" id="tables">
+    <div class="section-head">
+      <span class="section-eyebrow">The floor</span>
+      <h2>Tonight's Floor Plan</h2>
+      <p>Live status, straight from the contract. Tap an open table to start your reservation.</p>
+    </div>
+
+    <div class="tables-toolbar">
+      <button class="btn btn-ghost btn-sm" id="refreshTablesBtn" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 10a8 8 0 0 0-14.9-3.5M4 14a8 8 0 0 0 14.9 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Refresh
+      </button>
+      <div class="legend">
+        <span class="legend-item"><i class="dot dot-available"></i>Available</span>
+        <span class="legend-item"><i class="dot dot-booked"></i>Booked</span>
+        <span class="legend-item"><i class="dot dot-selected"></i>Selected</span>
+      </div>
+    </div>
+
+    <div class="tables-grid" id="tablesGrid">
+      <!-- 15 table cards injected by app.js -->
+    </div>
+  </section>
+
+  <!-- ============ BOOKING FORM ============ -->
+  <section class="book-section" id="book">
+    <div class="book-inner">
+      <div class="section-head">
+        <span class="section-eyebrow">Reserve</span>
+        <h2>Book a Table</h2>
+        <p>Fill in your details below. Confirming will open MetaMask to sign a transaction.</p>
+      </div>
+
+      <form class="booking-form" id="bookingForm" novalidate>
+        <div class="form-row">
+          <label for="customerName">Customer Name</label>
+          <input type="text" id="customerName" name="customerName" placeholder="Enter your full name" autocomplete="name" required />
+        </div>
+
+        <div class="form-row">
+          <label for="mobileNumber">Mobile Number</label>
+          <input type="tel" id="mobileNumber" name="mobileNumber" placeholder="Enter mobile number" autocomplete="tel" required />
+        </div>
+
+        <div class="form-row form-row-split">
+          <div>
+            <label for="numberOfPeople">Number of People</label>
+            <input type="number" id="numberOfPeople" name="numberOfPeople" placeholder="1, 2, 3, 4…" min="1" step="1" required />
+          </div>
+          <div>
+            <label for="bookingTime">Booking Time</label>
+            <input type="text" id="bookingTime" name="bookingTime" placeholder="e.g. 9 PM or 7:00 PM" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="tableNumber">Table Number</label>
+          <select id="tableNumber" name="tableNumber" required>
+            <option value="" disabled selected>Select a table (or tap one on the floor plan)</option>
+          </select>
+          <p class="form-hint" id="tableHint"></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="confirmBookingBtn">
+          Confirm Booking
+        </button>
+
+        <ol class="progress-steps" id="progressSteps" hidden>
+          <li data-step="wallet">Checking wallet connection…</li>
+          <li data-step="network">Checking Sepolia network…</li>
+          <li data-step="validate">Validating booking details…</li>
+          <li data-step="availability">Checking table availability…</li>
+          <li data-step="sign">Waiting for MetaMask confirmation…</li>
+          <li data-step="submit">Booking transaction submitted…</li>
+          <li data-step="confirm">Confirming on-chain…</li>
+        </ol>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ MY BOOKING / CANCEL ============ -->
+  <section class="cancel-section" id="my-booking">
+    <div class="cancel-inner">
+      <div class="section-head">
+        <span class="section-eyebrow">Manage</span>
+        <h2>My Booking</h2>
+        <p>Only the wallet that made a reservation can cancel it. Enter the table number to release it.</p>
+      </div>
+
+      <form class="cancel-form" id="cancelForm" novalidate>
+        <div class="form-row">
+          <label for="cancelTableNumber">Table Number</label>
+          <select id="cancelTableNumber" name="cancelTableNumber" required>
+            <option value="" disabled selected>Select your table</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-outline btn-block" id="cancelBookingBtn">
+          Cancel Booking
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ BLOCKCHAIN INFO ============ -->
+  <section class="chain-info">
+    <div class="chain-info-inner">
+      <div class="section-head section-head-light">
+        <span class="section-eyebrow">Transparency</span>
+        <h2>Blockchain Powered Booking</h2>
+      </div>
+      <div class="chain-info-grid">
+        <div class="chain-info-card">
+          <span class="chain-info-label">Network</span>
+          <span class="chain-info-value">Ethereum Sepolia</span>
+        </div>
+        <div class="chain-info-card">
+          <span class="chain-info-label">Smart Contract</span>
+          <span class="chain-info-value chain-info-mono" id="contractAddrShort">—</span>
+        </div>
+        <div class="chain-info-card">
+          <span class="chain-info-label">Total Tables</span>
+          <span class="chain-info-value" id="chainTotalTables">15</span>
+        </div>
+        <div class="chain-info-card">
+          <span class="chain-info-label">Booking Type</span>
+          <span class="chain-info-value">On-chain</span>
+        </div>
+      </div>
+      <a href="#" id="viewContractBtn" class="btn btn-outline btn-light" target="_blank" rel="noopener noreferrer">
+        View Contract on Etherscan
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span class="brand-mark small">E&amp;O</span>
+    <p class="footer-title">Restaurant Table Booking DApp</p>
+    <p class="footer-tag">Secure • Transparent • Blockchain Powered</p>
+    <p class="footer-sub">Built on Ethereum Sepolia</p>
+    <p class="footer-copy">© 2026 Restaurant Table Booking</p>
+  </div>
+</footer>
+
+<!-- ============ CONFIRMATION MODAL ============ -->
+<div class="modal-backdrop" id="confirmModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <button class="modal-close" id="closeModalBtn" aria-label="Close">&times;</button>
+    <div class="modal-seal">✓</div>
+    <h3 id="confirmModalTitle">Booking Confirmed</h3>
+    <dl class="modal-details">
+      <div><dt>Table</dt><dd id="modalTable">—</dd></div>
+      <div><dt>Customer</dt><dd id="modalCustomer">—</dd></div>
+      <div><dt>Guests</dt><dd id="modalGuests">—</dd></div>
+      <div><dt>Time</dt><dd id="modalTime">—</dd></div>
+    </dl>
+    <p class="modal-note">Your booking has been successfully stored on the blockchain.</p>
+    <div class="modal-tx" id="modalTxWrap" hidden>
+      <span class="modal-tx-label">Status: Confirmed</span>
+      <a href="#" id="modalTxLink" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View Transaction</a>
+    </div>
+    <button class="btn btn-primary btn-block" id="modalDoneBtn" type="button">Done</button>
+  </div>
+</div>
+
+<!-- ============ CONFIRM DIALOG (generic) ============ -->
+<div class="modal-backdrop" id="confirmDialog" hidden>
+  <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmDialogTitle">
+    <h3 id="confirmDialogTitle">Are you sure?</h3>
+    <p id="confirmDialogBody">Are you sure you want to cancel this booking?</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="confirmDialogCancel" type="button">Go Back</button>
+      <button class="btn btn-primary" id="confirmDialogOk" type="button">Yes, Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LOADING OVERLAY ============ -->
+<div class="loading-overlay" id="loadingOverlay" hidden>
+  <div class="loading-card">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="loadingText">Working…</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
